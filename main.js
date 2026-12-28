@@ -443,4 +443,70 @@ window.addEventListener('beforeunload', event => {
     event.returnValue = '';
   }
 });
+
+// ============================================================
+// REDIMENSIONNEMENT DES PANNEAUX XML ET BPMN
+// ============================================================
+
+const editorSplit = byId('editor-split');
+const panelSeparator = byId('panel-separator');
+let xmlPanelWidth = 35;
+
+function setXmlPanelWidth(value) {
+  xmlPanelWidth = Math.max(30, Math.min(55, value));
+  editorSplit.style.setProperty('--xml-width', xmlPanelWidth + '%');
+  panelSeparator.setAttribute('aria-valuenow', String(Math.round(xmlPanelWidth)));
+  panelSeparator.setAttribute('aria-valuetext', Math.round(xmlPanelWidth) + ' %');
+  // Le ResizeObserver existant notifie le canvas BPMN
+  // sans réinitialiser le zoom ni modifier le diagramme.
+}
+
+let activeResizePointer = null;
+let resizeStartX = 0;
+let resizeStartWidth = 35;
+
+panelSeparator.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || activeResizePointer !== null) return;
+  event.preventDefault();
+  panelSeparator.focus({ preventScroll: true });
+  activeResizePointer = event.pointerId;
+  resizeStartX = event.clientX;
+  resizeStartWidth = xmlPanelWidth;
+  panelSeparator.setPointerCapture(event.pointerId);
+  editorSplit.classList.add('is-resizing');
+});
+
+panelSeparator.addEventListener('pointermove', event => {
+  if (event.pointerId !== activeResizePointer) return;
+  const width = editorSplit.getBoundingClientRect().width;
+  if (width > 0) {
+    setXmlPanelWidth(resizeStartWidth + (event.clientX - resizeStartX) / width * 100);
+  }
+});
+
+function finishPanelResize(event) {
+  if (event.pointerId !== activeResizePointer) return;
+  activeResizePointer = null;
+  editorSplit.classList.remove('is-resizing');
+}
+
+panelSeparator.addEventListener('pointerup', finishPanelResize);
+panelSeparator.addEventListener('pointercancel', finishPanelResize);
+panelSeparator.addEventListener('lostpointercapture', finishPanelResize);
+panelSeparator.addEventListener('dblclick', () => setXmlPanelWidth(35));
+
+panelSeparator.addEventListener('keydown', event => {
+  // Ne pas transmettre les raccourcis du séparateur au modeler.
+  event.stopPropagation();
+  const step = event.shiftKey ? 5 : 2;
+  switch (event.key) {
+    case 'ArrowLeft': setXmlPanelWidth(xmlPanelWidth - step); break;
+    case 'ArrowRight': setXmlPanelWidth(xmlPanelWidth + step); break;
+    case 'Home': setXmlPanelWidth(30); break;
+    case 'End': setXmlPanelWidth(55); break;
+    default: return;
+  }
+  event.preventDefault();
+});
+
 updateControls();
