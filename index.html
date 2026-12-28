@@ -36,75 +36,86 @@
       <input id="file-input" type="file" accept=".bpmn,.xml,.json,application/json,application/xml,text/xml" hidden>
     </section>
     <p id="status" class="status" role="status" aria-live="polite">Les fichiers sont lus localement, sans transfert vers un serveur.</p>
-    <section class="panel" id="diagram-panel" aria-labelledby="procedure-name">
-      <header class="panel-header">
-        <div class="heading">
-          <h2 id="procedure-name">Diagramme BPMN</h2>
-          <p id="file-name" class="file-name" hidden></p>
-        </div>
-        <div class="tools">
-          <button type="button" class="btn" id="undo" disabled>↶ Annuler</button>
-          <button type="button" class="btn" id="redo" disabled>↷ Rétablir</button>
-          <button type="button" class="btn primary" id="download-bpmn" disabled>↓ BPMN</button>
-          <button type="button" class="btn" id="download-svg" disabled>SVG</button>
-          <button type="button" class="btn" id="print-pdf" disabled>PDF</button>
-          <button type="button" class="btn icon" id="zoom-out" title="Zoom arrière" aria-label="Zoom arrière" disabled>−</button>
-          <button type="button" class="btn icon" id="zoom-in" title="Zoom avant" aria-label="Zoom avant" disabled>+</button>
-          <button type="button" class="btn" id="fit" disabled>Ajuster</button>
-          <button type="button" class="btn" id="fullscreen" disabled>Plein écran</button>
-        </div>
-      </header>
-      <div class="editing-toolbar">
-        <button type="button" class="btn" id="timer-properties" disabled>Paramètres temporels</button>
-        <span class="color-label">Couleurs :</span>
-        <label class="color-field">Fond <input type="color" id="fill-color" value="#bbdefb" disabled></label>
-        <label class="color-field">Contour <input type="color" id="stroke-color" value="#1e88e5" disabled></label>
-        <button type="button" class="btn" id="apply-color" disabled>Appliquer</button>
-        <button type="button" class="btn" id="reset-color" disabled>Réinitialiser</button>
-      </div>
-      <div class="canvas-wrap">
-        <div id="canvas" class="canvas" aria-label="Éditeur graphique BPMN"></div>
-        <div id="empty" class="empty">
-          <strong>Aucune procédure ouverte</strong>
-          <p>Chargez un fichier ou créez un nouveau diagramme.</p>
-        </div>
-      </div>
-      <dialog id="timer-dialog" aria-labelledby="timer-title">
-        <form id="timer-form">
-          <h2 id="timer-title">Paramètres temporels</h2>
-          <label for="timer-type">Type de temporisation</label>
-          <select id="timer-type">
-            <option value="timeDate">Date précise (timeDate)</option>
-            <option value="timeDuration">Durée (timeDuration)</option>
-            <option value="timeCycle">Récurrence (timeCycle)</option>
-          </select>
-          <label for="timer-value">Expression BPMN</label>
-          <input id="timer-value" type="text" required autocomplete="off">
-          <p id="timer-example" class="file-name"></p>
-          <label for="timer-label">Libellé de l’événement</label>
-          <input id="timer-label" type="text">
-          <p id="timer-error" role="alert" class="status error" hidden></p>
-          <div class="tools dialog-actions">
-            <button type="button" class="btn" id="timer-cancel">Annuler</button>
-            <button type="submit" class="btn primary">Appliquer</button>
-          </div>
-        </form>
-      </dialog>
-    </section>
+
     <div class="sync-bar">
       <span id="sync-state" role="status">Aucun diagramme ouvert</span>
       <div class="tools">
-        <button type="button" class="btn primary" id="update-xml" disabled>↓ Actualiser le XML</button>
-        <button type="button" class="btn primary" id="update-graph" disabled>↑ Actualiser le graphe</button>
+        <button type="button" class="btn primary" id="update-xml" disabled><span class="sync-arrow" aria-hidden="true">← </span>Actualiser le XML</button>
+        <button type="button" class="btn primary" id="update-graph" disabled>Actualiser le graphe<span class="sync-arrow" aria-hidden="true"> →</span></button>
       </div>
     </div>
-    <section class="panel xml-panel" aria-labelledby="xml-title">
-      <header class="panel-header">
-        <div class="heading"><h2 id="xml-title">Code XML BPMN</h2><p class="file-name">Modifiable – appliquer les changements au graphe</p></div>
-        <button type="button" class="btn" id="copy-xml" disabled>Copier le XML</button>
-      </header>
-      <textarea id="xml" aria-label="Code XML BPMN" disabled spellcheck="false" placeholder="Le code XML s’affichera ici…"></textarea>
-    </section>
+
+    <div id="editor-split" class="editor-split">
+      <section id="xml-panel" class="panel xml-panel" aria-labelledby="xml-title">
+        <header class="panel-header">
+          <div class="heading"><h2 id="xml-title">Code XML BPMN</h2><p class="file-name">Modifiable – appliquer les changements au graphe</p></div>
+          <button type="button" class="btn" id="copy-xml" disabled>Copier le XML</button>
+        </header>
+        <textarea id="xml" aria-label="Code XML BPMN" disabled spellcheck="false" placeholder="Le code XML s’affichera ici…"></textarea>
+      </section>
+
+      <div id="panel-separator" class="panel-separator" role="separator"
+           tabindex="0" aria-label="Largeur du panneau XML"
+           aria-orientation="vertical" aria-controls="xml-panel"
+           aria-valuemin="30" aria-valuemax="55" aria-valuenow="35"
+           aria-valuetext="35 %" title="Glisser pour redimensionner ; double-cliquer pour réinitialiser"></div>
+
+      <section class="panel" id="diagram-panel" aria-labelledby="procedure-name">
+        <header class="panel-header">
+          <div class="heading">
+            <h2 id="procedure-name">Diagramme BPMN</h2>
+            <p id="file-name" class="file-name" hidden></p>
+          </div>
+          <div class="tools">
+            <button type="button" class="btn" id="undo" disabled>↶ Annuler</button>
+            <button type="button" class="btn" id="redo" disabled>↷ Rétablir</button>
+            <button type="button" class="btn primary" id="download-bpmn" disabled>↓ BPMN</button>
+            <button type="button" class="btn" id="download-svg" disabled>SVG</button>
+            <button type="button" class="btn" id="print-pdf" disabled>PDF</button>
+            <button type="button" class="btn icon" id="zoom-out" title="Zoom arrière" aria-label="Zoom arrière" disabled>−</button>
+            <button type="button" class="btn icon" id="zoom-in" title="Zoom avant" aria-label="Zoom avant" disabled>+</button>
+            <button type="button" class="btn" id="fit" disabled>Ajuster</button>
+            <button type="button" class="btn" id="fullscreen" disabled>Plein écran</button>
+          </div>
+        </header>
+        <div class="editing-toolbar">
+          <button type="button" class="btn" id="timer-properties" disabled>Paramètres temporels</button>
+          <span class="color-label">Couleurs :</span>
+          <label class="color-field">Fond <input type="color" id="fill-color" value="#bbdefb" disabled></label>
+          <label class="color-field">Contour <input type="color" id="stroke-color" value="#1e88e5" disabled></label>
+          <button type="button" class="btn" id="apply-color" disabled>Appliquer</button>
+          <button type="button" class="btn" id="reset-color" disabled>Réinitialiser</button>
+        </div>
+        <div class="canvas-wrap">
+          <div id="canvas" class="canvas" aria-label="Éditeur graphique BPMN"></div>
+          <div id="empty" class="empty">
+            <strong>Aucune procédure ouverte</strong>
+            <p>Chargez un fichier ou créez un nouveau diagramme.</p>
+          </div>
+        </div>
+        <dialog id="timer-dialog" aria-labelledby="timer-title">
+          <form id="timer-form">
+            <h2 id="timer-title">Paramètres temporels</h2>
+            <label for="timer-type">Type de temporisation</label>
+            <select id="timer-type">
+              <option value="timeDate">Date précise (timeDate)</option>
+              <option value="timeDuration">Durée (timeDuration)</option>
+              <option value="timeCycle">Récurrence (timeCycle)</option>
+            </select>
+            <label for="timer-value">Expression BPMN</label>
+            <input id="timer-value" type="text" required autocomplete="off">
+            <p id="timer-example" class="file-name"></p>
+            <label for="timer-label">Libellé de l’événement</label>
+            <input id="timer-label" type="text">
+            <p id="timer-error" role="alert" class="status error" hidden></p>
+            <div class="tools dialog-actions">
+              <button type="button" class="btn" id="timer-cancel">Annuler</button>
+              <button type="submit" class="btn primary">Appliquer</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+    </div>
     <footer>WorkspaceBPMN Editor · Téléchargez votre BPMN pour conserver les modifications.</footer>
   </main>
   <section id="print-section" hidden><h2 id="print-title"></h2><img id="print-image" alt="Diagramme BPMN"></section>
