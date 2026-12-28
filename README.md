@@ -1,4 +1,4 @@
-# WorkspaceBPMN Editor
+# BPMN Viewer
 
 Éditeur BPMN web, indépendante de WorkspaceBPMN.
 
